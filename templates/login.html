@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login · Meeting Summary Agent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+  :root {
+    --bg:#FAFAFA;
+    --surface:#FFFFFF;
+    --surface-2:#F8F8FB;
+    --border:rgba(0,0,0,.08);
+    --text:#111118;
+    --text-2:#52525B;
+    --p:#6366F1;
+    --p-light:rgba(99,102,241,.12);
+    --p-glow:rgba(99,102,241,.25);
+    --grad-p:linear-gradient(135deg,#6366F1,#8B5CF6);
+    --font:'Plus Jakarta Sans', sans-serif;
+  }
+
+  [data-theme="dark"] {
+    --bg:#0C0C10;
+    --surface:#18181F;
+    --surface-2:#1F1F28;
+    --border:rgba(255,255,255,.08);
+    --text:#F4F4F5;
+    --text-2:#A1A1AA;
+    --p-light:rgba(99,102,241,.18);
+    --p-glow:rgba(99,102,241,.35);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  .header {
+    padding: 0 1.4rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .header-inner {
+    max-width: 980px;
+    margin: 0 auto;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    gap: .7rem;
+  }
+
+  .logo {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: var(--grad-p);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    box-shadow: 0 4px 24px var(--p-glow);
+  }
+
+  .brand { font-weight: 800; letter-spacing: -.02em; font-size: .95rem; }
+
+  .wrap {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 2rem 1.2rem;
+  }
+
+  .auth-grid {
+    display: grid;
+    grid-template-columns: 1.1fr .9fr;
+    gap: 1rem;
+  }
+
+  .hero, .card {
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: var(--surface);
+    overflow: hidden;
+  }
+
+  .hero {
+    position: relative;
+    padding: 1.4rem 1.3rem;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    width: 300px;
+    height: 300px;
+    border-radius: 999px;
+    left: -60px;
+    top: -120px;
+    background: radial-gradient(circle, rgba(99,102,241,.22), transparent 70%);
+    pointer-events: none;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: .68rem;
+    font-weight: 800;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--p);
+    background: var(--p-light);
+    border: 1px solid rgba(99,102,241,.2);
+    margin-bottom: .9rem;
+    position: relative;
+  }
+
+  h1 {
+    font-size: clamp(1.7rem,4vw,2.5rem);
+    letter-spacing: -.04em;
+    line-height: 1.1;
+    position: relative;
+    margin-bottom: .7rem;
+  }
+
+  .hero p {
+    position: relative;
+    color: var(--text-2);
+    line-height: 1.65;
+    font-size: .92rem;
+  }
+
+  .card { padding: 1.2rem 1.1rem; }
+
+  .mode-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: .5rem;
+    margin-bottom: 1rem;
+  }
+
+  .mode-btn {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: .52rem .65rem;
+    background: var(--surface-2);
+    color: var(--text-2);
+    font-family: var(--font);
+    font-size: .82rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .mode-btn.active {
+    border-color: rgba(99,102,241,.35);
+    color: var(--p);
+    background: var(--p-light);
+  }
+
+  .pane { display: none; }
+  .pane.active { display: block; }
+
+  .pane h2 { font-size: 1.15rem; letter-spacing: -.01em; margin-bottom: .35rem; }
+  .pane .sub { color: var(--text-2); font-size: .84rem; margin-bottom: 1rem; }
+
+  .label {
+    display: block;
+    font-size: .73rem;
+    font-weight: 700;
+    color: var(--text-2);
+    margin-bottom: .34rem;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+  }
+
+  input {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: .68rem .75rem;
+    background: var(--surface-2);
+    color: var(--text);
+    margin-bottom: .75rem;
+    font-family: var(--font);
+  }
+
+  input:focus {
+    outline: none;
+    border-color: rgba(99,102,241,.45);
+  }
+
+  .btn {
+    width: 100%;
+    border: 0;
+    border-radius: 10px;
+    padding: .68rem .9rem;
+    font-family: var(--font);
+    font-size: .85rem;
+    font-weight: 800;
+    cursor: pointer;
+    color: #fff;
+    background: var(--grad-p);
+    box-shadow: 0 2px 16px var(--p-glow);
+  }
+
+  .meta {
+    margin-top: .75rem;
+    font-size: .82rem;
+    color: var(--text-2);
+    text-align: center;
+  }
+
+  .flash-wrap { margin-bottom: .9rem; }
+
+  .flash {
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    border: 1px solid;
+    font-size: .83rem;
+    font-weight: 700;
+  }
+
+  .flash.success { background:#dcfce7; border-color:#86efac; color:#166534; }
+  .flash.error { background:#fee2e2; border-color:#fecaca; color:#991b1b; }
+
+  @media (max-width: 900px) {
+    .auth-grid { grid-template-columns: 1fr; }
+  }
+  </style>
+</head>
+<body>
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">🔐</div>
+    <div class="brand">Meeting Summary Agent</div>
+  </div>
+</header>
+
+<main class="wrap" data-mode="{{ auth_mode or 'login' }}" id="authWrap">
+  <div class="flash-wrap">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+        <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+  </div>
+
+  <div class="auth-grid">
+    <section class="hero">
+      <div class="chip">Secure Access</div>
+      <h1>Login or create account</h1>
+      <p>
+        Use one page for both access and onboarding.
+        Create your workspace member account, then sign in to use summaries, history, and insights.
+      </p>
+    </section>
+
+    <section class="card">
+      <div class="mode-switch">
+        <button class="mode-btn" type="button" data-mode-btn="login">Login</button>
+        <button class="mode-btn" type="button" data-mode-btn="register">Create Account</button>
+      </div>
+
+      <div class="pane" data-pane="login">
+        <h2>Login</h2>
+        <p class="sub">Enter your username and password.</p>
+
+        <form method="POST" action="{{ url_for('login', next=next_url) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+          <input type="hidden" name="auth_mode" value="login" />
+          <input type="hidden" name="next" value="{{ next_url or '' }}" />
+
+          <label class="label" for="login_username">Username</label>
+          <input id="login_username" type="text" name="username" required autocomplete="username" />
+
+          <label class="label" for="login_password">Password</label>
+          <input id="login_password" type="password" name="password" required autocomplete="current-password" />
+
+          <button class="btn" type="submit">Login</button>
+        </form>
+
+        <p class="meta">Need a new account? Switch to Create Account.</p>
+      </div>
+
+      <div class="pane" data-pane="register">
+        <h2>Create Account</h2>
+        <p class="sub">Create member access from this same page.</p>
+
+        <form method="POST" action="{{ url_for('login', next=next_url) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+          <input type="hidden" name="auth_mode" value="register" />
+
+          <label class="label" for="register_username">Username</label>
+          <input id="register_username" type="text" name="username" required autocomplete="username" />
+
+          <label class="label" for="register_password">Password</label>
+          <input id="register_password" type="password" name="password" required autocomplete="new-password" />
+
+          <label class="label" for="confirm_password">Confirm Password</label>
+          <input id="confirm_password" type="password" name="confirm_password" required autocomplete="new-password" />
+
+          <label class="label" for="workspace_name">Workspace</label>
+          <input id="workspace_name" type="text" name="workspace_name" list="workspace-list" placeholder="Default" required />
+          <datalist id="workspace-list">
+            {% for ws in workspaces %}
+            <option value="{{ ws.name }}">
+            {% endfor %}
+          </datalist>
+
+          <button class="btn" type="submit">Create Account</button>
+        </form>
+
+        <p class="meta">Already have an account? Switch to Login.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+(function () {
+  const wrap = document.getElementById('authWrap');
+  const initialMode = (wrap?.dataset.mode || 'login') === 'register' ? 'register' : 'login';
+  const modeBtns = document.querySelectorAll('[data-mode-btn]');
+  const panes = document.querySelectorAll('[data-pane]');
+
+  function setMode(mode) {
+    modeBtns.forEach((btn) => {
+      btn.classList.toggle('active', btn.getAttribute('data-mode-btn') === mode);
+    });
+
+    panes.forEach((pane) => {
+      pane.classList.toggle('active', pane.getAttribute('data-pane') === mode);
+    });
+  }
+
+  modeBtns.forEach((btn) => {
+    btn.addEventListener('click', () => setMode(btn.getAttribute('data-mode-btn')));
+  });
+
+  setMode(initialMode);
+})();
+</script>
+</body>
+</html>

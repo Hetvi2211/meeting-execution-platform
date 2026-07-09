@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meeting Summary History</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+  :root {
+    --bg: #FAFAFA;
+    --bg-2: #F4F4F5;
+    --surface: #FFFFFF;
+    --surface-2: #F8F8FB;
+    --border: rgba(0,0,0,.08);
+    --border-s: rgba(0,0,0,.05);
+    --text: #111118;
+    --text-2: #52525B;
+    --text-3: #A1A1AA;
+
+    --p: #6366F1;
+    --p-light: rgba(99,102,241,.12);
+    --p-glow: rgba(99,102,241,.25);
+    --violet: #8B5CF6;
+    --cyan: #06B6D4;
+    --green: #10B981;
+
+    --grad-p: linear-gradient(135deg,#6366F1,#8B5CF6);
+
+    --sh-xs: 0 1px 2px rgba(0,0,0,.05);
+    --sh-sm: 0 2px 8px rgba(0,0,0,.07), 0 1px 2px rgba(0,0,0,.04);
+    --sh-md: 0 4px 20px rgba(0,0,0,.09),0 1px 4px rgba(0,0,0,.05);
+    --sh-p: 0 4px 24px var(--p-glow);
+
+    --r-sm: 8px;
+    --r-md: 12px;
+    --r-lg: 18px;
+    --r-xl: 24px;
+
+    --font: 'Plus Jakarta Sans', sans-serif;
+    --ease-spring: cubic-bezier(.16,1,.3,1);
+  }
+
+  [data-theme="dark"] {
+    --bg: #0C0C10;
+    --bg-2: #111118;
+    --surface: #18181F;
+    --surface-2: #1F1F28;
+    --border: rgba(255,255,255,.08);
+    --border-s: rgba(255,255,255,.04);
+    --text: #F4F4F5;
+    --text-2: #A1A1AA;
+    --text-3: #52525B;
+
+    --p-light: rgba(99,102,241,.18);
+    --p-glow: rgba(99,102,241,.35);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    transition: background .3s ease, color .3s ease;
+  }
+
+  .header {
+    position: sticky; top: 0; z-index: 200;
+    padding: 0 2rem;
+    background: rgba(250,250,250,.75);
+    backdrop-filter: blur(20px) saturate(180%);
+    border-bottom: 1px solid var(--border);
+  }
+  [data-theme="dark"] .header { background: rgba(12,12,16,.8); }
+
+  .header-inner {
+    max-width: 980px; margin: 0 auto;
+    height: 60px; display: flex; align-items: center; gap: 12px;
+  }
+
+  .logo {
+    width: 34px; height: 34px; border-radius: 9px;
+    background: var(--grad-p);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: var(--sh-p);
+    flex-shrink: 0;
+  }
+  .logo svg { width: 18px; height: 18px; color: #fff; }
+
+  .header-name { font-size: .95rem; font-weight: 700; letter-spacing: -.015em; color: var(--text); }
+  .header-sep { width: 1px; height: 18px; background: var(--border); margin: 0 2px; }
+  .header-sub { font-size: .8rem; color: var(--text-2); font-weight: 500; }
+  .header-spacer { flex: 1; }
+
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 20px;
+    font-size: .7rem; font-weight: 600;
+    background: rgba(16,185,129,.1);
+    color: var(--green);
+    border: 1px solid rgba(16,185,129,.2);
+  }
+
+  .status-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 0 2px rgba(16,185,129,.25);
+  }
+
+  .nav-btn {
+    text-decoration:none;
+    padding:8px 14px;
+    border-radius:10px;
+    background:#2563eb;
+    color:white;
+    font-size: .82rem;
+    font-weight:600;
+    transition:.2s;
+    border: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .nav-btn.ghost {
+    background: var(--surface);
+    color: var(--text-2);
+    border: 1px solid var(--border);
+  }
+
+  .nav-btn.active {
+    background: var(--grad-p);
+    box-shadow: var(--sh-p);
+    color: #fff;
+  }
+
+  .nav-btn:hover { opacity: .92; }
+
+  .theme-btn {
+    width: 36px; height: 36px; border-radius: var(--r-sm);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-2);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background .2s, border-color .2s, color .2s, transform .15s;
+    box-shadow: var(--sh-xs);
+  }
+  .theme-btn:hover { color: var(--p); border-color: var(--p-glow); transform: scale(1.05); }
+  .theme-btn svg { width: 16px; height: 16px; }
+  .icon-sun  { display: none; }
+  .icon-moon { display: block; }
+  [data-theme="dark"] .icon-sun  { display: block; }
+  [data-theme="dark"] .icon-moon { display: none; }
+
+  .page {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 1.5rem 2rem 3rem;
+  }
+
+  .hero {
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--r-xl);
+    background: var(--surface);
+    box-shadow: var(--sh-sm);
+    padding: 1.4rem 1.5rem;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: -30% auto auto -10%;
+    width: 300px;
+    height: 300px;
+    border-radius: 999px;
+    background: radial-gradient(circle, rgba(99,102,241,.22), transparent 72%);
+    pointer-events: none;
+  }
+
+  .hero h1 {
+    position: relative;
+    font-size: clamp(1.7rem, 4vw, 2.35rem);
+    letter-spacing: -.03em;
+    margin-bottom: .4rem;
+  }
+
+  .hero p {
+    position: relative;
+    color: var(--text-2);
+    font-size: .92rem;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-xl);
+    box-shadow: var(--sh-sm);
+    overflow: hidden;
+    margin-bottom: 1rem;
+  }
+
+  .card-body {
+    padding: 1rem 1.15rem 1.2rem;
+  }
+
+  .filter-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: .7rem;
+  }
+
+  .field { grid-column: span 12; }
+  .field.w4 { grid-column: span 4; }
+  .field.w3 { grid-column: span 3; }
+  .field.w2 { grid-column: span 2; }
+  .field.w6 { grid-column: span 6; }
+
+  .label {
+    display: block;
+    font-size: .72rem;
+    letter-spacing: .02em;
+    color: var(--text-2);
+    margin-bottom: .35rem;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  input, select {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: .62rem .75rem;
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: .86rem;
+  }
+
+  input:focus, select:focus {
+    outline: none;
+    border-color: rgba(99,102,241,.45);
+  }
+
+  .btn-row {
+    display: flex;
+    gap: .55rem;
+    align-items: end;
+  }
+
+  .btn {
+    border: 0;
+    cursor: pointer;
+    border-radius: 10px;
+    font-family: var(--font);
+    font-size: .83rem;
+    font-weight: 700;
+    padding: .62rem .95rem;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .btn-primary { background: var(--grad-p); color: #fff; }
+  .btn-ghost {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text-2);
+  }
+
+  .meeting-card {
+    padding: 1rem 1.15rem;
+    border-top: 1px solid var(--border-s);
+  }
+
+  .meeting-head {
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    gap: .8rem;
+    margin-bottom: .45rem;
+  }
+
+  .meeting-id {
+    font-size: 1.2rem;
+    font-weight: 800;
+    letter-spacing: -.02em;
+  }
+
+  .meta {
+    color: var(--text-2);
+    font-size: .8rem;
+    margin-bottom: .5rem;
+  }
+
+  .summary {
+    color: var(--text);
+    font-size: .92rem;
+    line-height: 1.55;
+    margin-bottom: .65rem;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    margin-right: .35rem;
+    margin-bottom: .35rem;
+    padding: .22rem .55rem;
+    font-size: .72rem;
+    font-weight: 700;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-2);
+  }
+
+  .count-line {
+    color: var(--text-2);
+    font-size: .9rem;
+    margin-bottom: .55rem;
+    font-weight: 600;
+  }
+
+  .pagination {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+  }
+
+  .pagination a {
+    min-width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-2);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: .83rem;
+    padding: 0 .6rem;
+  }
+
+  .pagination a.active {
+    background: var(--grad-p);
+    color: #fff;
+    border-color: transparent;
+  }
+
+  .flash-wrap { margin-bottom: .8rem; }
+  .flash {
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    border: 1px solid;
+    font-size: .84rem;
+    font-weight: 700;
+  }
+  .flash.success { background: #dcfce7; border-color: #86efac; color: #166534; }
+  .flash.error { background: #fee2e2; border-color: #fecaca; color: #991b1b; }
+
+  .empty {
+    color: var(--text-2);
+    font-size: .93rem;
+    padding: 1rem 1.15rem 1.3rem;
+  }
+
+  @media (max-width: 900px) {
+    .field.w4, .field.w3, .field.w2, .field.w6 { grid-column: span 12; }
+  }
+
+  @media (max-width: 700px) {
+    .header { padding: 0 1rem; }
+    .header-sub, .header-sep { display: none; }
+    .page { padding: 1rem 1rem 2rem; }
+    .header-inner { height: auto; padding: .7rem 0; }
+    .status-pill { display: none; }
+  }
+  </style>
+</head>
+<body>
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/>
+        <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+        <line x1="12" y1="19" x2="12" y2="23"/>
+        <line x1="8"  y1="23" x2="16" y2="23"/>
+      </svg>
+    </div>
+    <span class="header-name">Meeting Summary Agent</span>
+    <span class="header-sep"></span>
+    <span class="header-sub">AI-powered meeting intelligence</span>
+    <span class="header-spacer"></span>
+
+    <a href="{{ url_for('home') }}" class="nav-btn ghost">Home</a>
+    <a href="{{ url_for('history') }}" class="nav-btn active">History</a>
+    <a href="{{ url_for('insights') }}" class="nav-btn ghost">Insights</a>
+
+    {% if current_user.id %}
+    <a href="{{ url_for('logout') }}" class="nav-btn ghost">Logout</a>
+    {% else %}
+    <a href="{{ url_for('login') }}" class="nav-btn ghost">Login</a>
+    {% endif %}
+
+    <div class="status-pill"><span class="status-dot"></span>{{ current_user.username }} · {{ current_user.workspace_name or 'All' }}</div>
+
+    <button class="theme-btn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle dark mode">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="5"/>
+        <line x1="12" y1="1"  x2="12" y2="3"/>
+        <line x1="12" y1="21" x2="12" y2="23"/>
+        <line x1="4.22" y1="4.22"  x2="5.64" y2="5.64"/>
+        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+        <line x1="1"  y1="12" x2="3"  y2="12"/>
+        <line x1="21" y1="12" x2="23" y2="12"/>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+      </svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<main class="page">
+  <div class="flash-wrap">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+        <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+  </div>
+
+  <section class="hero">
+    <h1>Meeting Summary History</h1>
+    <p>History 2.0 with search, filters, sort, and pagination.</p>
+  </section>
+
+  <section class="card">
+    <div class="card-body">
+      <form method="GET" action="{{ url_for('history') }}">
+        <div class="filter-grid">
+          <div class="field w4">
+            <label class="label">Search</label>
+            <input type="text" name="q" value="{{ filters.q }}" placeholder="launch, QA, onboarding..." />
+          </div>
+
+          <div class="field w3">
+            <label class="label">Owner</label>
+            <select name="owner">
+              <option value="">All owners</option>
+              {% for owner in owner_options %}
+              <option value="{{ owner }}" {% if filters.owner == owner %}selected{% endif %}>{{ owner }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="field w3">
+            <label class="label">Task Status</label>
+            <select name="status">
+              <option value="">Any status</option>
+              {% for status in status_options %}
+              <option value="{{ status }}" {% if filters.status == status %}selected{% endif %}>{{ status }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="field w2">
+            <label class="label">Sort</label>
+            <select name="sort">
+              <option value="newest" {% if filters.sort != 'oldest' %}selected{% endif %}>Newest</option>
+              <option value="oldest" {% if filters.sort == 'oldest' %}selected{% endif %}>Oldest</option>
+            </select>
+          </div>
+
+          <div class="field w3">
+            <label class="label">From</label>
+            <input type="date" name="start_date" value="{{ filters.start_date }}" />
+          </div>
+
+          <div class="field w3">
+            <label class="label">To</label>
+            <input type="date" name="end_date" value="{{ filters.end_date }}" />
+          </div>
+
+          <div class="field w2">
+            <label class="label">Page size</label>
+            <select name="page_size">
+              {% for size in ['5','8','12','20'] %}
+              <option value="{{ size }}" {% if filters.page_size == size %}selected{% endif %}>{{ size }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="field w4 btn-row">
+            <button class="btn btn-primary" type="submit">Apply Filters</button>
+            <a class="btn btn-ghost" href="{{ url_for('history') }}">Reset</a>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    {% if meetings %}
+      {% for meeting in meetings %}
+      <article class="meeting-card">
+        <div class="meeting-head">
+          <div>
+            <div class="meeting-id">Meeting #{{ meeting.id }}</div>
+            <div class="meta">{{ meeting.created_at }} · Workspace: {{ meeting.workspace_name }}</div>
+          </div>
+          <a class="btn btn-ghost" href="{{ url_for('meeting_detail', meeting_id=meeting.id) }}">View Detail</a>
+        </div>
+
+        <p class="summary">{{ meeting.summary_preview }}</p>
+
+        <div>
+          <span class="pill">Tasks: {{ meeting.task_count }}</span>
+          <span class="pill">Open: {{ meeting.open_task_count }}</span>
+          <span class="pill">Overdue: {{ meeting.overdue_task_count }}</span>
+          {% for owner in meeting.owner_list %}
+          <span class="pill">{{ owner }}</span>
+          {% endfor %}
+        </div>
+      </article>
+      {% endfor %}
+    {% else %}
+      <div class="empty">No meetings found for the selected filters.</div>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <div class="card-body">
+      <div class="count-line">Total records: {{ pagination.total }}</div>
+      <nav class="pagination">
+        {% set current = pagination.page %}
+        {% set total_pages = pagination.total_pages %}
+
+        {% if current > 1 %}
+        <a href="{{ url_for('history', q=filters.q, owner=filters.owner, status=filters.status, start_date=filters.start_date, end_date=filters.end_date, sort=filters.sort, page_size=filters.page_size, page=current-1) }}">Prev</a>
+        {% endif %}
+
+        {% for p in range(1, total_pages + 1) %}
+          {% if p == current %}
+            <a class="active" href="#">{{ p }}</a>
+          {% else %}
+            <a href="{{ url_for('history', q=filters.q, owner=filters.owner, status=filters.status, start_date=filters.start_date, end_date=filters.end_date, sort=filters.sort, page_size=filters.page_size, page=p) }}">{{ p }}</a>
+          {% endif %}
+        {% endfor %}
+
+        {% if current < total_pages %}
+        <a href="{{ url_for('history', q=filters.q, owner=filters.owner, status=filters.status, start_date=filters.start_date, end_date=filters.end_date, sort=filters.sort, page_size=filters.page_size, page=current+1) }}">Next</a>
+        {% endif %}
+      </nav>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  const themeBtn = document.getElementById('themeBtn');
+  const html = document.documentElement;
+
+  const savedTheme = localStorage.getItem('msa-theme');
+  if (savedTheme) html.setAttribute('data-theme', savedTheme);
+
+  themeBtn.addEventListener('click', () => {
+    const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('msa-theme', next);
+  });
+})();
+</script>
+</body>
+</html>

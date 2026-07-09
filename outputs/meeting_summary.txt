@@ -1,0 +1,9 @@
+
+Meeting Summary:
+CLI smoke run successful.
+
+Action Items:
+- Review generated notes
+
+Owners:
+- Team - Follow up

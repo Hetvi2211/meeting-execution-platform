@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meeting #{{ meeting.id }} Detail</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+  :root {
+    --bg: #FAFAFA;
+    --bg-2: #F4F4F5;
+    --surface: #FFFFFF;
+    --surface-2: #F8F8FB;
+    --border: rgba(0,0,0,.08);
+    --border-s: rgba(0,0,0,.05);
+    --text: #111118;
+    --text-2: #52525B;
+    --text-3: #A1A1AA;
+
+    --p: #6366F1;
+    --p-light: rgba(99,102,241,.12);
+    --p-glow: rgba(99,102,241,.25);
+    --violet: #8B5CF6;
+    --cyan: #06B6D4;
+    --green: #10B981;
+    --amber: #F59E0B;
+    --red: #EF4444;
+
+    --grad-p: linear-gradient(135deg,#6366F1,#8B5CF6);
+
+    --sh-xs: 0 1px 2px rgba(0,0,0,.05);
+    --sh-sm: 0 2px 8px rgba(0,0,0,.07), 0 1px 2px rgba(0,0,0,.04);
+    --sh-md: 0 4px 20px rgba(0,0,0,.09), 0 1px 4px rgba(0,0,0,.05);
+    --sh-p: 0 4px 24px var(--p-glow);
+
+    --r-sm: 8px;
+    --r-md: 12px;
+    --r-lg: 18px;
+    --r-xl: 24px;
+
+    --font: 'Plus Jakarta Sans', sans-serif;
+    --ease-spring: cubic-bezier(.16,1,.3,1);
+  }
+
+  [data-theme="dark"] {
+    --bg: #0C0C10;
+    --bg-2: #111118;
+    --surface: #18181F;
+    --surface-2: #1F1F28;
+    --border: rgba(255,255,255,.08);
+    --border-s: rgba(255,255,255,.04);
+    --text: #F4F4F5;
+    --text-2: #A1A1AA;
+    --text-3: #52525B;
+
+    --p-light: rgba(99,102,241,.18);
+    --p-glow: rgba(99,102,241,.35);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    transition: background .3s ease, color .3s ease;
+  }
+
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 200;
+    padding: 0 2rem;
+    background: rgba(250,250,250,.75);
+    backdrop-filter: blur(20px) saturate(180%);
+    border-bottom: 1px solid var(--border);
+  }
+
+  [data-theme="dark"] .header { background: rgba(12,12,16,.8); }
+
+  .header-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: var(--grad-p);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--sh-p);
+    flex-shrink: 0;
+  }
+
+  .logo svg { width: 18px; height: 18px; color: #fff; }
+
+  .header-name { font-size: .95rem; font-weight: 700; letter-spacing: -.015em; color: var(--text); }
+  .header-sep { width: 1px; height: 18px; background: var(--border); margin: 0 2px; }
+  .header-sub { font-size: .8rem; color: var(--text-2); font-weight: 500; }
+  .header-spacer { flex: 1; }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: .7rem;
+    font-weight: 600;
+    background: rgba(16,185,129,.1);
+    color: var(--green);
+    border: 1px solid rgba(16,185,129,.2);
+  }
+
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 0 2px rgba(16,185,129,.25);
+  }
+
+  .nav-btn {
+    text-decoration: none;
+    padding: 8px 14px;
+    border-radius: 10px;
+    background: #2563eb;
+    color: white;
+    font-size: .82rem;
+    font-weight: 600;
+    transition: .2s;
+    border: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .nav-btn.ghost {
+    background: var(--surface);
+    color: var(--text-2);
+    border: 1px solid var(--border);
+  }
+
+  .nav-btn.active {
+    background: var(--grad-p);
+    box-shadow: var(--sh-p);
+    color: #fff;
+  }
+
+  .nav-btn:hover { opacity: .92; }
+
+  .theme-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-2);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background .2s, border-color .2s, color .2s, transform .15s;
+    box-shadow: var(--sh-xs);
+  }
+
+  .theme-btn:hover { color: var(--p); border-color: var(--p-glow); transform: scale(1.05); }
+  .theme-btn svg { width: 16px; height: 16px; }
+  .icon-sun  { display: none; }
+  .icon-moon { display: block; }
+  [data-theme="dark"] .icon-sun  { display: block; }
+  [data-theme="dark"] .icon-moon { display: none; }
+
+  .page {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 1.5rem 2rem 3rem;
+  }
+
+  .flash-wrap { margin-bottom: .8rem; }
+
+  .flash {
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    border: 1px solid;
+    font-size: .84rem;
+    font-weight: 700;
+  }
+
+  .flash.success { background: #dcfce7; border-color: #86efac; color: #166534; }
+  .flash.error { background: #fee2e2; border-color: #fecaca; color: #991b1b; }
+
+  .hero {
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--r-xl);
+    background: var(--surface);
+    box-shadow: var(--sh-sm);
+    padding: 1.3rem 1.45rem;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: -35% auto auto -12%;
+    width: 320px;
+    height: 320px;
+    border-radius: 999px;
+    background: radial-gradient(circle, rgba(99,102,241,.22), transparent 72%);
+    pointer-events: none;
+  }
+
+  .hero-top {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: .9rem;
+    margin-bottom: .5rem;
+  }
+
+  .hero h1 {
+    font-size: clamp(1.55rem, 4vw, 2.1rem);
+    letter-spacing: -.03em;
+    margin-bottom: .35rem;
+  }
+
+  .hero p {
+    color: var(--text-2);
+    font-size: .9rem;
+    line-height: 1.5;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+  }
+
+  .btn {
+    border: 0;
+    cursor: pointer;
+    border-radius: 10px;
+    font-family: var(--font);
+    font-size: .82rem;
+    font-weight: 700;
+    padding: .58rem .9rem;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform .15s var(--ease-spring), box-shadow .2s ease;
+  }
+
+  .btn:hover { transform: translateY(-1px); }
+
+  .btn-primary {
+    background: var(--grad-p);
+    color: #fff;
+    box-shadow: var(--sh-p);
+  }
+
+  .btn-ghost {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text-2);
+  }
+
+  .stat-pills { margin-top: .55rem; }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    margin-right: .38rem;
+    margin-bottom: .38rem;
+    padding: .24rem .6rem;
+    font-size: .72rem;
+    font-weight: 700;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-2);
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: .9rem;
+    margin-bottom: .9rem;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-xl);
+    box-shadow: var(--sh-sm);
+    overflow: hidden;
+    margin-bottom: .9rem;
+  }
+
+  .card-head {
+    padding: .95rem 1.1rem;
+    border-bottom: 1px solid var(--border-s);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .7rem;
+  }
+
+  .card-title {
+    font-size: .96rem;
+    font-weight: 800;
+    letter-spacing: -.01em;
+  }
+
+  .card-badge {
+    font-size: .66rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    padding: 4px 9px;
+    border-radius: 20px;
+    background: var(--p-light);
+    color: var(--p);
+    border: 1px solid rgba(99,102,241,.2);
+  }
+
+  .card-body { padding: 1rem 1.1rem 1.1rem; }
+
+  .summary {
+    font-size: .92rem;
+    line-height: 1.7;
+    color: var(--text);
+    white-space: pre-wrap;
+  }
+
+  .mono {
+    white-space: pre-wrap;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    font-size: .83rem;
+    line-height: 1.6;
+    color: var(--text);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: .8rem .85rem;
+    max-height: 320px;
+    overflow: auto;
+  }
+
+  .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .85rem;
+    min-width: 860px;
+  }
+
+  th, td {
+    text-align: left;
+    border-bottom: 1px solid var(--border-s);
+    padding: .55rem .4rem;
+    vertical-align: top;
+  }
+
+  th {
+    color: var(--text-2);
+    font-size: .74rem;
+    letter-spacing: .03em;
+    text-transform: uppercase;
+  }
+
+  .overdue-row { background: rgba(239,68,68,.08); }
+
+  .status {
+    display: inline-flex;
+    align-items: center;
+    font-size: .72rem;
+    font-weight: 700;
+    padding: .22rem .52rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+  }
+
+  .status-open { background: rgba(59,130,246,.12); color: #1d4ed8; border-color: rgba(59,130,246,.3); }
+  .status-in-progress { background: rgba(245,158,11,.14); color: #b45309; border-color: rgba(245,158,11,.3); }
+  .status-done { background: rgba(16,185,129,.14); color: #047857; border-color: rgba(16,185,129,.28); }
+  .status-blocked { background: rgba(239,68,68,.14); color: #b91c1c; border-color: rgba(239,68,68,.3); }
+
+  .priority {
+    display: inline-flex;
+    align-items: center;
+    font-size: .71rem;
+    font-weight: 700;
+    padding: .2rem .5rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+  }
+
+  .priority-low { color: #0369a1; background: rgba(6,182,212,.12); border-color: rgba(6,182,212,.25); }
+  .priority-medium { color: #7c3aed; background: rgba(139,92,246,.12); border-color: rgba(139,92,246,.22); }
+  .priority-high { color: #b91c1c; background: rgba(239,68,68,.12); border-color: rgba(239,68,68,.28); }
+
+  .status-form {
+    display: flex;
+    flex-direction: column;
+    gap: .35rem;
+    min-width: 150px;
+  }
+
+  select {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: .45rem .55rem;
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: .8rem;
+  }
+
+  select:focus {
+    outline: none;
+    border-color: rgba(99,102,241,.45);
+  }
+
+  .small-btn {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-2);
+    color: var(--text-2);
+    font-size: .76rem;
+    font-weight: 700;
+    padding: .4rem .55rem;
+    cursor: pointer;
+  }
+
+  .small-btn:hover { border-color: var(--p-glow); color: var(--p); }
+
+  .list {
+    margin-left: 1rem;
+    color: var(--text);
+    line-height: 1.6;
+    font-size: .9rem;
+  }
+
+  .list li { margin-bottom: .3rem; }
+
+  .owner-row {
+    margin-bottom: .55rem;
+    font-size: .87rem;
+    line-height: 1.55;
+  }
+
+  .owner-row strong { color: var(--text); }
+  .muted { color: var(--text-2); }
+
+  .integration-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .45rem;
+    margin-bottom: .75rem;
+  }
+
+  .integration-grid form { margin: 0; }
+
+  .log-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: .55rem;
+  }
+
+  .log-item {
+    border: 1px solid var(--border-s);
+    border-radius: 10px;
+    padding: .6rem .65rem;
+    background: var(--surface-2);
+    font-size: .8rem;
+    line-height: 1.45;
+  }
+
+  .ok { color: #166534; }
+  .fail { color: #991b1b; }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .9rem;
+  }
+
+  @media (max-width: 1050px) {
+    .layout { grid-template-columns: 1fr; }
+    .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 800px) {
+    .header { padding: 0 1rem; }
+    .header-sub, .header-sep { display: none; }
+    .header-inner { height: auto; padding: .7rem 0; }
+    .status-pill { display: none; }
+    .page { padding: 1rem 1rem 2rem; }
+    .hero-top { flex-direction: column; }
+    .grid-3 { grid-template-columns: 1fr; }
+    .integration-grid { grid-template-columns: 1fr; }
+  }
+  </style>
+</head>
+<body>
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/>
+        <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+        <line x1="12" y1="19" x2="12" y2="23"/>
+        <line x1="8" y1="23" x2="16" y2="23"/>
+      </svg>
+    </div>
+    <span class="header-name">Meeting Summary Agent</span>
+    <span class="header-sep"></span>
+    <span class="header-sub">AI-powered meeting intelligence</span>
+    <span class="header-spacer"></span>
+
+    <a href="{{ url_for('home') }}" class="nav-btn ghost">Home</a>
+    <a href="{{ url_for('history') }}" class="nav-btn active">History</a>
+    <a href="{{ url_for('insights') }}" class="nav-btn ghost">Insights</a>
+
+    {% if current_user.id %}
+    <a href="{{ url_for('logout') }}" class="nav-btn ghost">Logout</a>
+    {% else %}
+    <a href="{{ url_for('login') }}" class="nav-btn ghost">Login</a>
+    {% endif %}
+
+    <div class="status-pill"><span class="status-dot"></span>{{ current_user.username }} · {{ current_user.workspace_name or 'All' }}</div>
+
+    <button class="theme-btn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle dark mode">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="5"/>
+        <line x1="12" y1="1" x2="12" y2="3"/>
+        <line x1="12" y1="21" x2="12" y2="23"/>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+        <line x1="1" y1="12" x2="3" y2="12"/>
+        <line x1="21" y1="12" x2="23" y2="12"/>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+      </svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<main class="page">
+  <div class="flash-wrap">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+        <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+  </div>
+
+  {% set unresolved_count = meeting.action_items | selectattr('status', 'ne', 'Done') | list | length %}
+  {% set overdue_count = meeting.action_items | selectattr('due_date') | selectattr('status', 'ne', 'Done') | list | selectattr('due_date', 'lt', today) | list | length %}
+
+  <section class="hero">
+    <div class="hero-top">
+      <div>
+        <h1>{{ meeting.title or ('Meeting #' ~ meeting.id) }}</h1>
+        <p>{{ meeting.created_at }} · Workspace: {{ meeting.workspace_name }} · Created by: {{ meeting.created_by_username or 'Unknown' }}</p>
+      </div>
+      <div class="hero-actions">
+        <a href="{{ url_for('history') }}" class="btn btn-ghost">Back to History</a>
+        <a href="{{ url_for('download_followup', meeting_id=meeting.id) }}" class="btn btn-primary">Download Follow-up</a>
+      </div>
+    </div>
+    <p>{{ meeting.summary }}</p>
+    <div class="stat-pills">
+      <span class="pill">Tasks: {{ meeting.action_items|length }}</span>
+      <span class="pill">Open: {{ unresolved_count }}</span>
+      <span class="pill">Overdue: {{ overdue_count }}</span>
+      <span class="pill">Owners: {{ meeting.owners|length }}</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <span class="card-title">Action Item Lifecycle</span>
+      <span class="card-badge">Track & Update</span>
+    </div>
+    <div class="card-body">
+      {% if meeting.action_items %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Task</th>
+              <th>Owner</th>
+              <th>Due Date</th>
+              <th>Priority</th>
+              <th>Status</th>
+              <th>Update</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in meeting.action_items %}
+            {% set is_overdue = item.due_date and item.due_date < today and item.status != 'Done' %}
+            <tr class="{% if is_overdue %}overdue-row{% endif %}">
+              <td>{{ item.task }}</td>
+              <td>{{ item.owner or 'Unassigned' }}</td>
+              <td>{{ item.due_date or 'N/A' }}</td>
+              <td><span class="priority priority-{{ item.priority }}">{{ item.priority|capitalize }}</span></td>
+              <td><span class="status status-{{ item.status|lower|replace(' ', '-') }}">{{ item.status }}</span></td>
+              <td>
+                <form class="status-form" method="POST" action="{{ url_for('update_action_status', item_id=item.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                  <input type="hidden" name="next" value="{{ url_for('meeting_detail', meeting_id=meeting.id) }}" />
+                  <select name="status">
+                    {% for status in status_options %}
+                    <option value="{{ status }}" {% if status == item.status %}selected{% endif %}>{{ status }}</option>
+                    {% endfor %}
+                  </select>
+                  <button class="small-btn" type="submit">Save</button>
+                </form>
+        </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="muted">No action items for this meeting.</p>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="grid-3">
+    <article class="card">
+      <div class="card-head">
+        <span class="card-title">Owners</span>
+        <span class="card-badge">Responsibility</span>
+      </div>
+      <div class="card-body">
+        {% if meeting.owners %}
+          {% for owner in meeting.owners %}
+          <p class="owner-row"><strong>{{ owner.name }}</strong> · {{ owner.responsibility or 'No responsibility noted' }}</p>
+          {% endfor %}
+        {% else %}
+          <p class="muted">No owner mapping found.</p>
+        {% endif %}
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="card-head">
+        <span class="card-title">Decisions, Risks, Blockers</span>
+        <span class="card-badge">Leadership View</span>
+      </div>
+      <div class="card-body">
+        <p class="owner-row"><strong>Decisions</strong></p>
+        {% if meeting.decisions %}
+        <ul class="list">
+          {% for item in meeting.decisions %}
+          <li>{{ item }}</li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="muted">No decisions extracted.</p>
+        {% endif %}
+
+        <p class="owner-row" style="margin-top:.6rem;"><strong>Risks</strong></p>
+        {% if meeting.risks %}
+        <ul class="list">
+          {% for item in meeting.risks %}
+          <li>{{ item }}</li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="muted">No risks extracted.</p>
+        {% endif %}
+
+        <p class="owner-row" style="margin-top:.6rem;"><strong>Blockers</strong></p>
+        {% if meeting.blockers %}
+        <ul class="list">
+          {% for item in meeting.blockers %}
+          <li>{{ item }}</li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="muted">No blockers extracted.</p>
+        {% endif %}
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="card-head">
+        <span class="card-title">Slack Integration</span>
+        <span class="card-badge">One-Click Push</span>
+      </div>
+      <div class="card-body">
+        <div class="integration-grid">
+          <form method="POST" action="{{ url_for('push_integration', meeting_id=meeting.id, platform='slack') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+            <button class="small-btn" type="submit" style="width:100%;">Send to Slack</button>
+          </form>
+        </div>
+
+        <p class="owner-row"><strong>Slack Logs</strong></p>
+        {% if meeting.integration_logs %}
+        <ul class="log-list">
+          {% for log in meeting.integration_logs %}
+          <li class="log-item">
+            <strong>{{ log.platform|title }}</strong>
+            · <span class="{% if log.success %}ok{% else %}fail{% endif %}">{{ 'Success' if log.success else 'Failed' }}</span>
+            · {{ log.created_at }}
+            <div class="muted">{{ log.response_text }}</div>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="muted">No Slack pushes yet.</p>
+        {% endif %}
+      </div>
+    </article>
+  </section>
+
+  <section class="layout">
+    <article class="card">
+      <div class="card-head">
+        <span class="card-title">Auto Follow-up Message</span>
+        <button class="small-btn" type="button" onclick="copyBlock('followupBlock')">Copy</button>
+      </div>
+      <div class="card-body">
+        <pre id="followupBlock" class="mono">{{ meeting.followup_message or 'No follow-up message generated yet.' }}</pre>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="card-head">
+        <span class="card-title">Meeting Transcript</span>
+        <span class="card-badge">Source</span>
+      </div>
+      <div class="card-body">
+        <pre class="mono">{{ meeting.transcript or 'No transcript available.' }}</pre>
+      </div>
+    </article>
+  </section>
+</main>
+
+<script>
+(function () {
+  const themeBtn = document.getElementById('themeBtn');
+  const html = document.documentElement;
+
+  const savedTheme = localStorage.getItem('msa-theme');
+  if (savedTheme) html.setAttribute('data-theme', savedTheme);
+
+  themeBtn.addEventListener('click', () => {
+    const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('msa-theme', next);
+  });
+})();
+
+function copyBlock(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const text = el.textContent || '';
+
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(() => {
+      alert('Copied to clipboard');
+    }).catch(() => {
+      fallbackCopy(text);
+    });
+  } else {
+    fallbackCopy(text);
+  }
+}
+
+function fallbackCopy(text) {
+  const area = document.createElement('textarea');
+  area.value = text;
+  area.setAttribute('readonly', '');
+  area.style.position = 'absolute';
+  area.style.left = '-9999px';
+  document.body.appendChild(area);
+  area.select();
+  document.execCommand('copy');
+  document.body.removeChild(area);
+  alert('Copied to clipboard');
+}
+</script>
+</body>
+</html>
